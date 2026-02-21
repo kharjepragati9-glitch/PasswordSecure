@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Secure Vault{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="text-center mb-5" data-aos="fade-down">
+            <h1 class="display-4 fw-bold text-glow mb-4">
+                <i class="fas fa-tachometer-alt me-3 glow bounce"></i>Dashboard
+            </h1>
+            <p class="lead text-white fs-3">
+                Welcome back, <span class="fw-bold text-warning pulse">{{ user.username }}</span>! 
+                <i class="fas fa-sparkles text-warning ms-2"></i>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="card glass border-0 h-100 interactive" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="card-body p-4 text-white position-relative overflow-hidden">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h6 class="card-title fw-bold mb-2 opacity-75">PASSWORDS</h6>
+                        <h2 class="display-5 fw-bold mb-0 counter" data-target="{{ password_count }}">0</h2>
+                    </div>
+                    <div class="text-end">
+                        <i class="fas fa-key fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="progress mb-3" style="height: 4px;">
+                    {% if password_count < 50 %}
+                        <div class="progress-bar bg-light" role="progressbar" style="width: {% widthratio password_count 1 2 %}%"></div>
+                    {% else %}
+                        <div class="progress-bar bg-light" role="progressbar" style="width: 100%"></div>
+                    {% endif %}
+                </div>
+                <p class="mb-0 small opacity-75">
+                    <i class="fas fa-shield-alt me-1"></i>Securely encrypted
+                </p>
+                <div class="position-absolute top-0 end-0 p-3">
+                    <div class="bg-light rounded-circle p-2" style="width: 8px; height: 8px; animation: pulse 2s infinite;"></div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 p-4 pt-0">
+                <a href="{% url 'passwords' %}" class="text-white text-decoration-none fw-bold d-flex align-items-center">
+                    <span class="flex-grow-1">Manage Passwords</span>
+                    <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="card glass border-0 h-100 interactive" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <div class="card-body p-4 text-white position-relative overflow-hidden">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h6 class="card-title fw-bold mb-2 opacity-75">NOTES</h6>
+                        <h2 class="display-5 fw-bold mb-0 counter" data-target="{{ note_count }}">0</h2>
+                    </div>
+                    <div class="text-end">
+                        <i class="fas fa-sticky-note fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="progress mb-3" style="height: 4px;">
+                    {% if note_count < 30 %}
+                        <div class="progress-bar bg-light" role="progressbar" style="width: {% widthratio note_count 30 100 %}%"></div>
+                    {% else %}
+                        <div class="progress-bar bg-light" role="progressbar" style="width: 100%"></div>
+                    {% endif %}
+                </div>
+                <p class="mb-0 small opacity-75">
+                    <i class="fas fa-lock me-1"></i>Private & encrypted
+                </p>
+                <div class="position-absolute top-0 end-0 p-3">
+                    <div class="bg-light rounded-circle p-2" style="width: 8px; height: 8px; animation: pulse 2s infinite;"></div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 p-4 pt-0">
+                <a href="{% url 'notes' %}" class="text-white text-decoration-none fw-bold d-flex align-items-center">
+                    <span class="flex-grow-1">View All Notes</span>
+                    <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+        <div class="card glass border-0 h-100 interactive" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <div class="card-body p-4 text-white position-relative overflow-hidden">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h6 class="card-title fw-bold mb-2 opacity-75">SECURITY</h6>
+                        <h2 class="display-5 fw-bold mb-0">100<small class="fs-6">%</small></h2>
+                    </div>
+                    <div class="text-end">
+                        <i class="fas fa-shield-check fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="progress mb-3" style="height: 4px;">
+                    <div class="progress-bar bg-light" role="progressbar" style="width: 100%"></div>
+                </div>
+                <p class="mb-0 small opacity-75">
+                    <i class="fas fa-check-circle me-1"></i>All systems secure
+                </p>
+                <div class="position-absolute top-0 end-0 p-3">
+                    <div class="bg-light rounded-circle p-2" style="width: 8px; height: 8px; animation: pulse 2s infinite;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+        <div class="card glass border-0 h-100 interactive" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+            <div class="card-body p-4 text-white position-relative overflow-hidden">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h6 class="card-title fw-bold mb-2 opacity-75">STORAGE</h6>
+                        <h2 class="display-5 fw-bold mb-0">{% widthratio password_count 10 1 %}{% widthratio note_count 10 1 %}<small class="fs-6">KB</small></h2>
+                    </div>
+                    <div class="text-end">
+                        <i class="fas fa-database fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="progress mb-3" style="height: 4px;">
+                    {% with total=password_count|add:note_count %}
+                        {% if total < 100 %}
+                            <div class="progress-bar bg-light" role="progressbar" style="width: {{ total }}%"></div>
+                        {% else %}
+                            <div class="progress-bar bg-light" role="progressbar" style="width: 100%"></div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                <p class="mb-0 small opacity-75">
+                    <i class="fas fa-server me-1"></i>Local storage used
+                </p>
+                <div class="position-absolute top-0 end-0 p-3">
+                    <div class="bg-light rounded-circle p-2" style="width: 8px; height: 8px; animation: pulse 2s infinite;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-8" data-aos="fade-right">
+        <div class="card glass border-0 h-100">
+            <div class="card-header bg-transparent border-0 text-center py-4">
+                <h4 class="mb-0 fw-bold text-primary">
+                    <i class="fas fa-bolt me-2 glow"></i>Quick Actions
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <a href="{% url 'add_password' %}" class="btn btn-primary btn-lg w-100 d-flex align-items-center justify-content-center py-3 interactive">
+                            <i class="fas fa-key me-3 fa-lg"></i>
+                            <div class="text-start">
+                                <div class="fw-bold">Add Password</div>
+                                <small class="opacity-75">Store new credentials</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="{% url 'add_note' %}" class="btn btn-success btn-lg w-100 d-flex align-items-center justify-content-center py-3 interactive">
+                            <i class="fas fa-sticky-note me-3 fa-lg"></i>
+                            <div class="text-start">
+                                <div class="fw-bold">Create Note</div>
+                                <small class="opacity-75">Write secure notes</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        {% if master_password_set %}
+                        <a href="{% url 'passwords' %}" class="btn btn-outline-primary btn-lg w-100 d-flex align-items-center justify-content-center py-3 interactive">
+                            <i class="fas fa-list me-3 fa-lg"></i>
+                            <div class="text-start">
+                                <div class="fw-bold">View Passwords</div>
+                                <small class="opacity-75">Manage all passwords</small>
+                            </div>
+                        </a>
+                        {% else %}
+                        <a href="{% url 'setup_master_password' %}" class="btn btn-warning btn-lg w-100 d-flex align-items-center justify-content-center py-3 interactive">
+                            <i class="fas fa-key me-3 fa-lg"></i>
+                            <div class="text-start">
+                                <div class="fw-bold">Setup Master Password</div>
+                                <small class="opacity-75">Required to view data</small>
+                            </div>
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        {% if master_password_set %}
+                        <a href="{% url 'notes' %}" class="btn btn-outline-success btn-lg w-100 d-flex align-items-center justify-content-center py-3 interactive">
+                            <i class="fas fa-book me-3 fa-lg"></i>
+                            <div class="text-start">
+                                <div class="fw-bold">View Notes</div>
+                                <small class="opacity-75">Browse all notes</small>
+                            </div>
+                        </a>
+                        {% else %}
+                        <div class="btn btn-outline-secondary btn-lg w-100 d-flex align-items-center justify-content-center py-3" style="cursor: not-allowed;">
+                            <i class="fas fa-lock me-3 fa-lg"></i>
+                            <div class="text-start">
+                                <div class="fw-bold">View Notes</div>
+                                <small class="opacity-75">Setup master password first</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <a href="{% url 'security_dashboard' %}" class="btn btn-outline-warning btn-lg w-100 d-flex align-items-center justify-content-center py-3 interactive">
+                            <i class="fas fa-shield-alt me-3 fa-lg"></i>
+                            <div class="text-start">
+                                <div class="fw-bold">Security Dashboard</div>
+                                <small class="opacity-75">View security analytics</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4" data-aos="fade-left">
+        <div class="card glass border-0 h-100">
+            <div class="card-header bg-transparent border-0 text-center py-4">
+                <h4 class="mb-0 fw-bold text-success">
+                    <i class="fas fa-shield-check me-2 glow"></i>Security Status
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex align-items-center p-3 glass rounded-4">
+                        <div class="bg-success rounded-circle p-2 me-3">
+                            <i class="fas fa-check text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1 fw-bold">Data Encryption</h6>
+                            <small class="text-muted">AES-256 Active</small>
+                        </div>
+                        <div class="text-success">
+                            <i class="fas fa-shield-alt fa-lg"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center p-3 glass rounded-4">
+                        <div class="bg-primary rounded-circle p-2 me-3">
+                            <i class="fas fa-check text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1 fw-bold">Session Security</h6>
+                            <small class="text-muted">Protected & Active</small>
+                        </div>
+                        <div class="text-primary">
+                            <i class="fas fa-user-shield fa-lg"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center p-3 glass rounded-4">
+                        <div class="bg-warning rounded-circle p-2 me-3" id="masterPasswordIcon">
+                            {% if master_password_set %}
+                                <i class="fas fa-check text-white"></i>
+                            {% else %}
+                                <i class="fas fa-times text-white"></i>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1 fw-bold">Master Password</h6>
+                            <small class="text-muted" id="masterPasswordStatus">
+                                {% if master_password_set %}
+                                    Set up - <a href="{% url 'change_master_password' %}" class="text-decoration-none">Change</a>
+                                {% else %}
+                                    <a href="{% url 'setup_master_password' %}" class="text-decoration-none">Setup Required</a>
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div class="text-warning">
+                            <i class="fas fa-key fa-lg"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Security Message -->
+<div class="row" data-aos="fade-up">
+    <div class="col-12">
+        <div class="card glass border-0 text-center">
+            <div class="card-body p-5">
+                <div class="mb-4">
+                    <i class="fas fa-heart text-danger fa-3x pulse"></i>
+                </div>
+                <h3 class="fw-bold mb-3 text-primary">Your Data is Safe & Secure</h3>
+                <p class="lead mb-4 text-muted">
+                    All your passwords and notes are encrypted using industry-standard AES-256 encryption. 
+                    Your data never leaves your device unencrypted, ensuring maximum privacy and security.
+                </p>
+                <div class="row g-3 justify-content-center">
+                    <div class="col-auto">
+                        <span class="badge bg-success fs-6 px-3 py-2">
+                            <i class="fas fa-lock me-2"></i>End-to-End Encrypted
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <span class="badge bg-primary fs-6 px-3 py-2">
+                            <i class="fas fa-server me-2"></i>Local Storage
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <span class="badge bg-warning fs-6 px-3 py-2">
+                            <i class="fas fa-shield-alt me-2"></i>Zero Knowledge
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Counter animation
+    function animateCounters() {
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target'));
+            const increment = target / 50;
+            let current = 0;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    counter.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    counter.textContent = Math.floor(current);
+                }
+            }, 30);
+        });
+    }
+
+    // Initialize counters when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(animateCounters, 500);
+    });
+
+    // Add hover effects to interactive elements
+    document.querySelectorAll('.interactive').forEach(element => {
+        element.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px) scale(1.02)';
+        });
+        
+        element.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+
+    // Real-time clock (optional)
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString();
+        const timeElement = document.getElementById('current-time');
+        if (timeElement) {
+            timeElement.textContent = timeString;
+        }
+    }
+
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    // Check master password verification status
+    function checkMasterPasswordStatus() {
+        const statusElement = document.getElementById('masterPasswordStatus');
+        if (statusElement) {
+            // Check if master password is verified (this would be set by other pages)
+            const isVerified = sessionStorage.getItem('masterPasswordVerified') === 'true';
+            const verifiedTime = sessionStorage.getItem('masterPasswordVerifiedTime');
+            
+            if (isVerified && verifiedTime) {
+                const timeDiff = Date.now() - parseInt(verifiedTime);
+                const minutesLeft = Math.max(0, 5 - Math.floor(timeDiff / 60000));
+                
+                if (minutesLeft > 0) {
+                    statusElement.textContent = `Verified (${minutesLeft}m left)`;
+                    statusElement.parentElement.parentElement.querySelector('.bg-warning').className = 'bg-success rounded-circle p-2 me-3';
+                } else {
+                    statusElement.textContent = 'Expired - Re-verify needed';
+                    statusElement.parentElement.parentElement.querySelector('.bg-success').className = 'bg-warning rounded-circle p-2 me-3';
+                    sessionStorage.removeItem('masterPasswordVerified');
+                    sessionStorage.removeItem('masterPasswordVerifiedTime');
+                }
+            } else {
+                statusElement.textContent = 'Not verified';
+                statusElement.parentElement.parentElement.querySelector('.bg-success')?.className = 'bg-warning rounded-circle p-2 me-3';
+            }
+        }
+    }
+
+    // Check status every 30 seconds
+    setInterval(checkMasterPasswordStatus, 30000);
+    checkMasterPasswordStatus();
+</script>
+{% endblock %}

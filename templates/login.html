@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Secure Vault{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="text-center mb-5" data-aos="fade-down">
+            <div class="mb-4">
+                <i class="fas fa-sign-in-alt fa-4x text-glow pulse" style="color: #fff; filter: drop-shadow(0 0 15px rgba(255,255,255,0.5));"></i>
+            </div>
+            <h1 class="display-5 fw-bold text-glow mb-3" style="color: #fff; text-shadow: 0 0 20px rgba(255,255,255,0.5);">
+                Welcome Back
+            </h1>
+            <p class="lead" style="color: rgba(255,255,255,0.8);">
+                Sign in to access your secure digital vault
+            </p>
+        </div>
+        
+        <div class="card glass border-0" data-aos="fade-up" data-aos-delay="200">
+            <div class="card-header bg-transparent border-0 text-center py-4">
+                <h3 class="mb-0 fw-bold text-primary">
+                    <i class="fas fa-shield-alt me-2 glow"></i>Secure Login
+                </h3>
+            </div>
+            <div class="card-body p-5">
+                <form method="POST" id="loginForm">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label for="username" class="form-label fw-bold mb-3">
+                            <i class="fas fa-user me-2 text-primary"></i>Username
+                        </label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text glass border-0">
+                                <i class="fas fa-user text-primary"></i>
+                            </span>
+                            <input type="text" class="form-control border-0" id="username" name="username" 
+                                   placeholder="Enter your username" required autocomplete="username"
+                                   style="background: rgba(255,255,255,0.9);">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-bold mb-3">
+                            <i class="fas fa-lock me-2 text-primary"></i>Password
+                        </label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text glass border-0">
+                                <i class="fas fa-lock text-primary"></i>
+                            </span>
+                            <input type="password" class="form-control border-0" id="password" name="password" 
+                                   placeholder="Enter your password" required autocomplete="current-password"
+                                   style="background: rgba(255,255,255,0.9);">
+                            <button class="btn btn-outline-secondary border-0" type="button" onclick="toggleLoginPassword()"
+                                    style="background: rgba(255,255,255,0.9);">
+                                <i class="fas fa-eye" id="loginToggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe">
+                            <label class="form-check-label" for="rememberMe">
+                                <i class="fas fa-clock me-1"></i>Keep me signed in
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid mb-4">
+                        <button type="submit" class="btn btn-primary btn-lg py-3 interactive" id="loginBtn">
+                            <i class="fas fa-sign-in-alt me-2"></i>
+                            <span id="loginBtnText">Sign In Securely</span>
+                        </button>
+                    </div>
+                    
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1 text-success"></i>
+                            Your login is protected with industry-standard security
+                        </small>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="card-footer bg-transparent border-0 text-center py-4">
+                <p class="mb-3">Don't have an account?</p>
+                <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg interactive">
+                    <i class="fas fa-user-plus me-2"></i>Create Free Account
+                </a>
+            </div>
+        </div>
+        
+        <!-- Security Features -->
+        <div class="row g-3 mt-4" data-aos="fade-up" data-aos-delay="400">
+            <div class="col-4">
+                <div class="card glass border-0 text-center py-3 interactive">
+                    <div class="card-body p-2">
+                        <i class="fas fa-shield-alt fa-2x text-success mb-2"></i>
+                        <div class="small fw-bold">Secure</div>
+                        <div class="small text-muted">bcrypt Protected</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card glass border-0 text-center py-3 interactive">
+                    <div class="card-body p-2">
+                        <i class="fas fa-lock fa-2x text-primary mb-2"></i>
+                        <div class="small fw-bold">Encrypted</div>
+                        <div class="small text-muted">AES-256 Standard</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card glass border-0 text-center py-3 interactive">
+                    <div class="card-body p-2">
+                        <i class="fas fa-user-shield fa-2x text-warning mb-2"></i>
+                        <div class="small fw-bold">Private</div>
+                        <div class="small text-muted">Zero Tracking</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Back to Home -->
+        <div class="text-center mt-4" data-aos="fade-up" data-aos-delay="500">
+            <a href="{% url 'index' %}" class="text-white text-decoration-none opacity-75 hover-opacity-100">
+                <i class="fas fa-arrow-left me-2"></i>Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleLoginPassword() {
+    const field = document.getElementById('password');
+    const icon = document.getElementById('loginToggleIcon');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        field.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+
+// Form submission with loading state
+document.getElementById('loginForm').addEventListener('submit', function() {
+    const btn = document.getElementById('loginBtn');
+    const btnText = document.getElementById('loginBtnText');
+    
+    btn.disabled = true;
+    btnText.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Signing In...';
+    
+    // Re-enable after 5 seconds in case of error
+    setTimeout(() => {
+        btn.disabled = false;
+        btnText.innerHTML = 'Sign In Securely';
+    }, 5000);
+});
+
+// Auto-focus username field
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('username').focus();
+    
+    // Add enter key support
+    document.getElementById('username').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            document.getElementById('password').focus();
+        }
+    });
+});
+
+// Add floating label effect
+document.querySelectorAll('.form-control').forEach(input => {
+    input.addEventListener('focus', function() {
+        this.parentElement.classList.add('focused');
+    });
+    
+    input.addEventListener('blur', function() {
+        if (!this.value) {
+            this.parentElement.classList.remove('focused');
+        }
+    });
+});
+</script>
+
+<style>
+.hover-opacity-100:hover {
+    opacity: 1 !important;
+}
+
+.input-group.focused .input-group-text {
+    border-color: #667eea;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+}
+
+.form-check-input:checked {
+    background-color: #667eea;
+    border-color: #667eea;
+}
+</style>
+{% endblock %}

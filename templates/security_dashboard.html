@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}Security Dashboard - Secure Vault{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="text-center mb-5" data-aos="fade-down">
+            <h1 class="display-4 fw-bold text-glow mb-4">
+                <i class="fas fa-shield-alt me-3 glow bounce"></i>Security Dashboard
+            </h1>
+            <p class="lead text-white fs-3">
+                Comprehensive security analysis of your vault
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Overall Security Score -->
+<div class="row mb-5">
+    <div class="col-12" data-aos="fade-up">
+        <div class="card glass border-0">
+            <div class="card-body p-5 text-center">
+                <h2 class="mb-4">Overall Security Score</h2>
+                <div class="position-relative d-inline-block">
+                    <svg width="200" height="200">
+                        <circle cx="100" cy="100" r="90" fill="none" stroke="#e0e0e0" stroke-width="20"/>
+                        <circle cx="100" cy="100" r="90" fill="none" 
+                                stroke="{% if security_score >= 80 %}#28a745{% elif security_score >= 60 %}#ffc107{% else %}#dc3545{% endif %}" 
+                                stroke-width="20"
+                                stroke-dasharray="565"
+                                stroke-dashoffset="{% widthratio security_score 100 565 %}"
+                                transform="rotate(-90 100 100)"
+                                style="transition: stroke-dashoffset 1s ease;"/>
+                    </svg>
+                    <div class="position-absolute top-50 start-50 translate-middle">
+                        <h1 class="display-3 fw-bold mb-0">{{ security_score }}</h1>
+                        <p class="mb-0">/ 100</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    {% if security_score >= 80 %}
+                        <span class="badge bg-success fs-5 px-4 py-2">Excellent Security</span>
+                    {% elif security_score >= 60 %}
+                        <span class="badge bg-warning fs-5 px-4 py-2">Good Security</span>
+                    {% else %}
+                        <span class="badge bg-danger fs-5 px-4 py-2">Needs Improvement</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="card glass border-0 h-100">
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-key fa-3x text-primary mb-3"></i>
+                <h3 class="display-6 fw-bold">{{ total_passwords }}</h3>
+                <p class="text-muted mb-0">Total Passwords</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="card glass border-0 h-100">
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                <h3 class="display-6 fw-bold">{{ avg_strength }}</h3>
+                <p class="text-muted mb-0">Avg Strength</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+        <div class="card glass border-0 h-100">
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                <h3 class="display-6 fw-bold">{{ breached_passwords }}</h3>
+                <p class="text-muted mb-0">Breached</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+        <div class="card glass border-0 h-100">
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                <h3 class="display-6 fw-bold">{{ favorite_passwords }}</h3>
+                <p class="text-muted mb-0">Favorites</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-5">
+    <!-- Password Strength Distribution -->
+    <div class="col-lg-6" data-aos="fade-right">
+        <div class="card glass border-0 h-100">
+            <div class="card-header bg-transparent border-0 py-4">
+                <h4 class="mb-0 fw-bold text-primary">
+                    <i class="fas fa-chart-pie me-2"></i>Password Strength Distribution
+                </h4>
+            </div>
+            <div class="card-body">
+                <canvas id="strengthChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Password Age Distribution -->
+    <div class="col-lg-6" data-aos="fade-left">
+        <div class="card glass border-0 h-100">
+            <div class="card-header bg-transparent border-0 py-4">
+                <h4 class="mb-0 fw-bold text-primary">
+                    <i class="fas fa-clock me-2"></i>Password Age Distribution
+                </h4>
+            </div>
+            <div class="card-body">
+                <canvas id="ageChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+        <form method="post" action="{% url 'bulk_breach_check' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-lg w-100 py-3">
+                <i class="fas fa-shield-virus me-2"></i>
+                Check All for Breaches
+            </button>
+        </form>
+    </div>
+    
+    <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+        <a href="{% url 'export_passwords_csv' %}" class="btn btn-success btn-lg w-100 py-3">
+            <i class="fas fa-file-export me-2"></i>
+            Export Passwords (CSV)
+        </a>
+    </div>
+    
+    <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+        <a href="{% url 'export_notes_csv' %}" class="btn btn-info btn-lg w-100 py-3">
+            <i class="fas fa-file-download me-2"></i>
+            Export Notes (CSV)
+        </a>
+    </div>
+</div>
+
+<!-- Security Recommendations -->
+<div class="row" data-aos="fade-up">
+    <div class="col-12">
+        <div class="card glass border-0">
+            <div class="card-header bg-transparent border-0 py-4">
+                <h4 class="mb-0 fw-bold text-warning">
+                    <i class="fas fa-lightbulb me-2"></i>Security Recommendations
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="list-group list-group-flush">
+                    {% if weak_passwords > 0 %}
+                    <div class="list-group-item bg-transparent border-0 py-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-danger rounded-circle p-3 me-3">
+                                <i class="fas fa-exclamation text-white"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1 fw-bold">Weak Passwords Detected</h6>
+                                <p class="mb-0 text-muted">You have {{ weak_passwords }} weak password(s). Consider updating them to stronger alternatives.</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if breached_passwords > 0 %}
+                    <div class="list-group-item bg-transparent border-0 py-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-danger rounded-circle p-3 me-3">
+                                <i class="fas fa-shield-virus text-white"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1 fw-bold">Breached Passwords Found</h6>
+                                <p class="mb-0 text-muted">{{ breached_passwords }} password(s) found in data breaches. Change them immediately!</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if old_passwords > 0 %}
+                    <div class="list-group-item bg-transparent border-0 py-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-warning rounded-circle p-3 me-3">
+                                <i class="fas fa-clock text-white"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1 fw-bold">Old Passwords</h6>
+                                <p class="mb-0 text-muted">{{ old_passwords }} password(s) are older than 90 days. Consider rotating them regularly.</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if weak_passwords == 0 and breached_passwords == 0 and old_passwords == 0 %}
+                    <div class="list-group-item bg-transparent border-0 py-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success rounded-circle p-3 me-3">
+                                <i class="fas fa-check text-white"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1 fw-bold">Excellent Security Posture!</h6>
+                                <p class="mb-0 text-muted">No critical security issues detected. Keep up the good work!</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Strength Distribution Chart
+    const strengthCtx = document.getElementById('strengthChart').getContext('2d');
+    new Chart(strengthCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Very Weak', 'Weak', 'Medium', 'Strong', 'Very Strong'],
+            datasets: [{
+                data: [
+                    {{ weak_passwords }},
+                    {{ weak_passwords }},
+                    {{ medium_passwords }},
+                    {{ strong_passwords }},
+                    {{ very_strong_passwords }}
+                ],
+                backgroundColor: [
+                    '#dc3545',
+                    '#fd7e14',
+                    '#ffc107',
+                    '#28a745',
+                    '#20c997'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#fff',
+                        padding: 15,
+                        font: {
+                            size: 12
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Age Distribution Chart
+    const ageCtx = document.getElementById('ageChart').getContext('2d');
+    new Chart(ageCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Fresh (< 30 days)', 'Aging (30-90 days)', 'Old (> 90 days)'],
+            datasets: [{
+                label: 'Number of Passwords',
+                data: [{{ fresh_passwords }}, {{ aging_passwords }}, {{ old_passwords }}],
+                backgroundColor: [
+                    '#28a745',
+                    '#ffc107',
+                    '#dc3545'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#fff',
+                        stepSize: 1
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: '#fff'
+                    },
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

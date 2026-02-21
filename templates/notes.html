@@ -1,0 +1,571 @@
+{% extends "base.html" %}
+
+{% block title %}Notes - Secure Vault{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mb-4">
+    <div class="col-12">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4" data-aos="fade-down">
+            <div>
+                <h1 class="display-6 fw-bold text-glow mb-2">
+                    <i class="fas fa-sticky-note me-3 glow bounce"></i>Secure Notes
+                </h1>
+                <p class="text-white-50 mb-0">Manage your encrypted notes securely</p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <a href="{% url 'add_note' %}" class="btn btn-success btn-lg interactive">
+                    <i class="fas fa-plus me-2"></i>Add New Note
+                </a>
+            </div>
+        </div>
+        
+        <!-- Search and Filter Bar -->
+        <div class="card glass border-0 mb-4" data-aos="fade-up">
+            <div class="card-body p-4">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text glass border-0">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" class="form-control border-0" id="searchInput" 
+                                   placeholder="Search notes by title or category..." 
+                                   style="background: rgba(255,255,255,0.9);">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select border-0" id="sortSelect" style="background: rgba(255,255,255,0.9);">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="title">Title A-Z</option>
+                            <option value="category">Category</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select border-0" id="categoryFilter" style="background: rgba(255,255,255,0.9);">
+                            <option value="">All Categories</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Work">Work</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Health">Health</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if notes %}
+<div id="notesContainer">
+    <div class="row g-4" id="notesGrid">
+        {% for note in notes %}
+        <div class="col-lg-4 col-md-6 note-item" data-title="{{ note.title|lower }}" 
+             data-category="{{ note.category|lower }}" data-date="{{ note.updated_at.isoformat }}" 
+             data-aos="fade-up" data-aos-delay="100">
+            <div class="card glass border-0 h-100 interactive note-card">
+                <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center py-3">
+                    <div class="d-flex align-items-center flex-grow-1">
+                        <div class="bg-success rounded-circle p-2 me-3">
+                            <i class="fas fa-sticky-note text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold text-truncate" style="max-width: 150px;" title="{{ note.title }}">
+                                {{ note.title }}
+                            </h6>
+                            <small class="text-muted">{{ note.category }}</small>
+                        </div>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
+                                data-bs-toggle="dropdown">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <ul class="dropdown-menu glass">
+                            <li>
+                                <a class="dropdown-item" href="#" onclick="viewNote({{ note.id }})">
+                                    <i class="fas fa-eye me-2"></i>View Note
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#" onclick="editNote({{ note.id }})">
+                                    <i class="fas fa-edit me-2"></i>Edit Note
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="#" 
+                                   onclick="confirmDeleteNote({{ note.id }}, '{{ note.title }}')">
+                                    <i class="fas fa-trash me-2"></i>Delete
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-body pt-0">
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <button type="button" class="btn btn-success btn-sm w-100" 
+                                    onclick="viewNote({{ note.id }})">
+                                <i class="fas fa-eye me-1"></i>View
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button type="button" class="btn btn-warning btn-sm w-100" 
+                                    onclick="editNote({{ note.id }})">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </button>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center text-muted small">
+                        <span>
+                            <i class="fas fa-calendar-alt me-1"></i>
+                            {{ note.updated_at|date:"M d, Y" }}
+                        </span>
+                        <span class="badge 
+                            {% if note.category == 'Personal' %}bg-primary
+                            {% elif note.category == 'Work' %}bg-info
+                            {% elif note.category == 'Finance' %}bg-warning
+                            {% elif note.category == 'Health' %}bg-danger
+                            {% else %}bg-secondary
+                            {% endif %}">
+                            {{ note.category }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5" data-aos="fade-up">
+    <div class="card glass border-0">
+        <div class="card-body p-5">
+            <div class="mb-4">
+                <i class="fas fa-sticky-note fa-5x text-muted opacity-50"></i>
+            </div>
+            <h3 class="fw-bold mb-3">No Notes Created Yet</h3>
+            <p class="text-muted mb-4 fs-5">
+                Start organizing your thoughts and sensitive information with encrypted notes.
+            </p>
+            <a href="{% url 'add_note' %}" class="btn btn-success btn-lg interactive">
+                <i class="fas fa-plus me-2"></i>Create Your First Note
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Master Password Verification Modal -->
+<div class="modal fade" id="masterPasswordModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass border-0">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-warning">
+                    <i class="fas fa-shield-alt me-2"></i>Master Password Required
+                </h5>
+            </div>
+            <div class="modal-body p-4">
+                <div class="text-center mb-4">
+                    <i class="fas fa-lock fa-3x text-warning mb-3"></i>
+                    <h6>Enter your master password to view sensitive data</h6>
+                    <p class="text-muted mb-0">
+                        This adds an extra layer of security to protect your information.
+                    </p>
+                </div>
+                
+                <form id="masterPasswordForm">
+                    <div class="mb-4">
+                        <label for="masterPassword" class="form-label fw-bold">
+                            <i class="fas fa-key me-2 text-primary"></i>Your Master Password
+                        </label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text glass border-0">
+                                <i class="fas fa-key text-primary"></i>
+                            </span>
+                            <input type="password" class="form-control border-0" id="masterPassword" 
+                                   placeholder="Enter your master password" required
+                                   style="background: rgba(255,255,255,0.9);">
+                            <button class="btn btn-outline-secondary border-0" type="button" onclick="toggleMasterPassword()"
+                                    style="background: rgba(255,255,255,0.9);">
+                                <i class="fas fa-eye" id="masterToggleIcon"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            This verification expires after 5 minutes for security
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg" id="verifyBtn">
+                            <i class="fas fa-unlock me-2"></i>
+                            <span id="verifyBtnText">Verify & Continue</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="cancelMasterAuth()">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="mt-4 p-3 bg-light rounded-3">
+                    <div class="row g-2 text-center">
+                        <div class="col-4">
+                            <i class="fas fa-clock text-info mb-1"></i>
+                            <div class="small fw-bold">5 Minutes</div>
+                            <div class="small text-muted">Session</div>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-shield-check text-success mb-1"></i>
+                            <div class="small fw-bold">Secure</div>
+                            <div class="small text-muted">Verification</div>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-eye-slash text-warning mb-1"></i>
+                            <div class="small fw-bold">Private</div>
+                            <div class="small text-muted">No Storage</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteNoteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass border-0">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="text-center mb-4">
+                    <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                    <h6>Are you sure you want to delete this note?</h6>
+                    <p class="text-muted mb-0">
+                        <strong id="deleteNoteTitle"></strong><br>
+                        This action cannot be undone.
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </button>
+                <a href="#" id="confirmDeleteNoteBtn" class="btn btn-danger">
+                    <i class="fas fa-trash me-2"></i>Delete Note
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Get CSRF token for Django
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');
+
+let pendingNoteId = null;
+let pendingAction = 'view';
+let masterPasswordVerified = false;
+
+// Master Password Functions
+function toggleMasterPassword() {
+    const field = document.getElementById('masterPassword');
+    const icon = document.getElementById('masterToggleIcon');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        field.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+
+function showMasterPasswordModal(noteId, action = 'view') {
+    pendingNoteId = noteId;
+    pendingAction = action;
+    const modal = new bootstrap.Modal(document.getElementById('masterPasswordModal'));
+    modal.show();
+    
+    // Focus on password field after modal is shown
+    setTimeout(() => {
+        document.getElementById('masterPassword').focus();
+    }, 300);
+}
+
+function cancelMasterAuth() {
+    pendingNoteId = null;
+    pendingAction = 'view';
+    const modal = bootstrap.Modal.getInstance(document.getElementById('masterPasswordModal'));
+    modal.hide();
+    document.getElementById('masterPassword').value = '';
+}
+
+async function verifyMasterPassword(password) {
+    try {
+        const response = await fetch('/verify_master_password/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            body: JSON.stringify({ master_password: password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            masterPasswordVerified = true;
+            // Store in sessionStorage for dashboard status
+            sessionStorage.setItem('masterPasswordVerified', 'true');
+            sessionStorage.setItem('masterPasswordVerifiedTime', Date.now().toString());
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('masterPasswordModal'));
+            modal.hide();
+            document.getElementById('masterPassword').value = '';
+            
+            // Now proceed with the original action
+            if (pendingNoteId) {
+                if (pendingAction === 'edit') {
+                    window.location.href = `/edit_note/${pendingNoteId}`;
+                } else {
+                    window.location.href = `/view_note/${pendingNoteId}`;
+                }
+                pendingNoteId = null;
+                pendingAction = 'view';
+            }
+            
+            showToast('Master password verified successfully!', 'success');
+            
+            // Set timeout to clear verification after 5 minutes
+            setTimeout(() => {
+                masterPasswordVerified = false;
+                sessionStorage.removeItem('masterPasswordVerified');
+                sessionStorage.removeItem('masterPasswordVerifiedTime');
+                showToast('Master password verification expired. You\'ll need to re-verify for security.', 'warning');
+            }, 5 * 60 * 1000); // 5 minutes
+            
+        } else {
+            if (data.setup_required) {
+                showToast('Master password not set up. Redirecting to setup...', 'warning');
+                setTimeout(() => {
+                    window.location.href = '/setup_master_password';
+                }, 2000);
+            } else {
+                showToast('Invalid master password. Please try again.', 'error');
+                document.getElementById('masterPassword').focus();
+            }
+        }
+    } catch (error) {
+        showToast('Error verifying password. Please try again.', 'error');
+    }
+}
+
+// Note Functions
+function viewNote(noteId) {
+    if (!masterPasswordVerified) {
+        showMasterPasswordModal(noteId, 'view');
+        return;
+    }
+    
+    window.location.href = `/view_note/${noteId}`;
+}
+
+function editNote(noteId) {
+    if (!masterPasswordVerified) {
+        showMasterPasswordModal(noteId, 'edit');
+        return;
+    }
+    
+    window.location.href = `/edit_note/${noteId}`;
+}
+
+function confirmDeleteNote(noteId, title) {
+    document.getElementById('deleteNoteTitle').textContent = title;
+    document.getElementById('confirmDeleteNoteBtn').href = `/delete_note/${noteId}`;
+    new bootstrap.Modal(document.getElementById('deleteNoteModal')).show();
+}
+
+// Master Password Form Handler
+document.getElementById('masterPasswordForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const password = document.getElementById('masterPassword').value;
+    const btn = document.getElementById('verifyBtn');
+    const btnText = document.getElementById('verifyBtnText');
+    
+    if (!password) {
+        showToast('Please enter your password', 'error');
+        return;
+    }
+    
+    // Show loading state
+    btn.disabled = true;
+    btnText.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Verifying...';
+    
+    verifyMasterPassword(password).finally(() => {
+        btn.disabled = false;
+        btnText.innerHTML = 'Verify & Continue';
+    });
+});
+
+// Search and Filter Functions
+function filterNotes() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const sortBy = document.getElementById('sortSelect').value;
+    const categoryFilter = document.getElementById('categoryFilter').value.toLowerCase();
+    
+    const items = Array.from(document.querySelectorAll('.note-item'));
+    
+    // Filter items
+    items.forEach(item => {
+        const title = item.dataset.title;
+        const category = item.dataset.category;
+        
+        const matchesSearch = title.includes(searchTerm) || category.includes(searchTerm);
+        const matchesCategory = !categoryFilter || category === categoryFilter;
+        const isVisible = matchesSearch && matchesCategory;
+        
+        item.style.display = isVisible ? 'block' : 'none';
+    });
+    
+    // Sort items
+    const visibleItems = items.filter(item => item.style.display !== 'none');
+    visibleItems.sort((a, b) => {
+        switch (sortBy) {
+            case 'oldest':
+                return new Date(a.dataset.date) - new Date(b.dataset.date);
+            case 'title':
+                return a.dataset.title.localeCompare(b.dataset.title);
+            case 'category':
+                return a.dataset.category.localeCompare(b.dataset.category);
+            default: // newest
+                return new Date(b.dataset.date) - new Date(a.dataset.date);
+        }
+    });
+    
+    // Reorder DOM elements
+    const container = document.getElementById('notesGrid');
+    visibleItems.forEach(item => {
+        container.appendChild(item);
+    });
+}
+
+// Toast Notification Function
+function showToast(message, type = 'info') {
+    const toastContainer = document.getElementById('toastContainer') || createToastContainer();
+    
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-white bg-${type === 'error' ? 'danger' : type === 'success' ? 'success' : type === 'warning' ? 'warning' : 'primary'} border-0`;
+    toast.setAttribute('role', 'alert');
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fas fa-${type === 'error' ? 'exclamation-circle' : type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                ${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    toastContainer.appendChild(toast);
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    toast.addEventListener('hidden.bs.toast', () => {
+        toast.remove();
+    });
+}
+
+function createToastContainer() {
+    const container = document.createElement('div');
+    container.id = 'toastContainer';
+    container.className = 'toast-container position-fixed top-0 end-0 p-3';
+    container.style.zIndex = '1055';
+    document.body.appendChild(container);
+    return container;
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if auth is required on page load
+    const authRequired = '{{ auth_required }}';
+    const action = '{{ action }}';
+    if (authRequired && authRequired !== 'None') {
+        showMasterPasswordModal(parseInt(authRequired), action);
+    }
+    
+    // Set up search and filters
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const categoryFilter = document.getElementById('categoryFilter');
+    
+    if (searchInput) {
+        searchInput.addEventListener('input', filterNotes);
+    }
+    
+    if (sortSelect) {
+        sortSelect.addEventListener('change', filterNotes);
+    }
+    
+    if (categoryFilter) {
+        categoryFilter.addEventListener('change', filterNotes);
+    }
+    
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl/Cmd + F for search
+        if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+            e.preventDefault();
+            searchInput?.focus();
+        }
+        
+        // Ctrl/Cmd + N for new note
+        if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+            e.preventDefault();
+            window.location.href = '{% url "add_note" %}';
+        }
+        
+        // Enter key in master password modal
+        if (e.key === 'Enter' && document.getElementById('masterPasswordModal').classList.contains('show')) {
+            e.preventDefault();
+            document.getElementById('masterPasswordForm').dispatchEvent(new Event('submit'));
+        }
+    });
+    
+    // Add hover effects to cards
+    document.querySelectorAll('.note-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+});
+</script>
+{% endblock %}
